@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwarmViz - Watch the Internet Being Explored!</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+</head>
+<body class="bg-gray-900 text-white">
+    <nav class="fixed top-0 w-full bg-gray-800 shadow-lg z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <h1 class="text-2xl font-bold">SwarmViz 🐝</h1>
+            <div class="flex items-center space-x-4">
+                <span class="text-green-400">👥 <span id="activeUsers">1,234</span> Exploring</span>
+                <button id="shareBtn" class="bg-blue-500 hover:bg-blue-600 px-4 py-2 rounded-lg">Share Discovery</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="pt-16 h-screen flex">
+        <!-- 3D Visualization -->
+        <div id="visualization" class="flex-1 h-full"></div>
+
+        <!-- Sidebar -->
+        <div class="w-80 bg-gray-800 p-4 overflow-y-auto">
+            <!-- User Progress -->
+            <div class="mb-6 bg-gray-700 rounded-lg p-4">
+                <h3 class="text-xl font-bold mb-2">Your Impact</h3>
+                <div class="flex items-center justify-between mb-2">
+                    <span>Explorer Level</span>
+                    <span class="text-yellow-400">Level 12 🏆</span>
+                </div>
+                <div class="w-full bg-gray-600 rounded-full h-2">
+                    <div class="bg-blue-500 rounded-full h-2" style="width: 75%"></div>
+                </div>
+            </div>
+
+            <!-- Live Discoveries -->
+            <div class="mb-6">
+                <h3 class="text-xl font-bold mb-2">Live Discoveries</h3>
+                <div id="discoveries" class="space-y-2">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
+            <!-- Achievements -->
+            <div class="mb-6">
+                <h3 class="text-xl font-bold mb-2">Achievements</h3>
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="achievement bg-gray-700 p-2 rounded-lg text-center" title="First Discovery!">
+                        🎯
+                    </div>
+                    <div class="achievement bg-gray-700 p-2 rounded-lg text-center" title="Speed Demon">
+                        ⚡
+                    </div>
+                    <div class="achievement bg-gray-700 p-2 rounded-lg text-center opacity-50" title="Master Explorer">
+                        🌟
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leaderboard -->
+            <div>
+                <h3 class="text-xl font-bold mb-2">Top Explorers</h3>
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between bg-gray-700 p-2 rounded-lg">
+                        <span>🥇 CyberPirate</span>
+                        <span class="text-yellow-400">23,451 pts</span>
+                    </div>
+                    <div class="flex items-center justify-between bg-gray-700 p-2 rounded-lg">
+                        <span>🥈 DataHunter</span>
+                        <span class="text-yellow-400">21,337 pts</span>
+                    </div>
+                    <div class="flex items-center justify-between bg-gray-700 p-2 rounded-lg">
+                        <span>🥉 WebCrawler</span>
+                        <span class="text-yellow-400">19,842 pts</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize 3D visualization
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('visualization').appendChild(renderer.domElement);
+
+        // Add ambient light
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(ambientLight);
+
+        // Create swarm particles
+        const geometry = new THREE.BufferGeometry();
+        const particles = 1000;
+        const positions = new Float32Array(particles * 3);
+
+        for(let i = 0; i < particles * 3; i += 3) {
+            positions[i] = (Math.random() - 0.5) * 100;
+            positions[i + 1] = (Math.random() - 0.5) * 100;
+            positions[i + 2] = (Math.random() - 0.5) * 100;
+        }
+
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        const material = new THREE.PointsMaterial({ color: 0x00ff00, size: 0.5 });
+        const points = new THREE.Points(geometry, material);
+        scene.add(points);
+
+        camera.position.z = 50;
+
+        // Animation
+        function animate() {
+            requestAnimationFrame(animate);
+            points.rotation.x += 0.001;
+            points.rotation.y += 0.002;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // Simulate live discoveries
+        const discoveries = [
+            "Found new crypto discussion on Reddit! 🚀\
